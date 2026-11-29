@@ -42,9 +42,8 @@ export const BOXES = Object.fromEntries(
   })
 );
 
-export const PERSONS = [1, 2, 3];
-
-// Avatare oben links ("wer ist zu Hause") – beliebig viele, bis MAX_AVATARS
+// Personen (eine Liste für beides): Avatar oben links, wenn zu Hause,
+// und farbiger Punkt im Raum, wenn ein Raum-Sensor eingetragen ist. Bis MAX_AVATARS.
 export const MAX_AVATARS = 20;
 export const AVATAR_DEFAULTS = {
   1: { letter: "M", color: [33, 150, 243] }, // blau
@@ -64,13 +63,12 @@ export function avatarDefault(i, stateObj, entityId) {
   return { letter: name.trim().charAt(0).toUpperCase() || "?", color: AVATAR_PALETTE[(i - 4) % AVATAR_PALETTE.length] };
 }
 
-/** Nummern aller Avatare, für die ein Sensor eingetragen ist */
+/** Nummern aller Personen, für die ein Device-Tracker oder Raum-Sensor eingetragen ist */
 export function avatarIndices(config) {
   const out = [];
-  for (let i = 1; i <= MAX_AVATARS; i++) if (config[`avatar${i}_entity`]) out.push(i);
+  for (let i = 1; i <= MAX_AVATARS; i++) if (config[`avatar${i}_entity`] || config[`avatar${i}_room`]) out.push(i);
   return out;
 }
-export const PERSON_COLORS = { 1: [66, 165, 245], 2: [102, 187, 106], 3: [171, 71, 188] };
 
 // Material-Design-Icons (mdi:lock / mdi:lock-open-variant), 24×24
 export const ICON_LOCK =

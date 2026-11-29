@@ -1,5 +1,5 @@
 import { VIEWBOX, WALL, OUTLINES, OPEN } from "../fenster-haus-card/geometry.js";
-import { ZONES, BOXES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, avatarIndices, avatarDefault, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
+import { ZONES, BOXES, DEFAULT_TEXT, avatarIndices, avatarDefault, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -60,8 +60,7 @@ export class FensterHausTestCard extends HTMLElement {
     for (const z of Object.keys(ZONES)) {
       list.push(...(c.zones?.[z] || []), c[`${z}_presence`], c[`${z}_temperature`], c[`${z}_lock`]);
     }
-    for (const i of PERSONS) list.push(c[`person${i}_entity`]);
-    for (const i of avatarIndices(c)) list.push(c[`avatar${i}_entity`]);
+    for (const i of avatarIndices(c)) list.push(c[`avatar${i}_entity`], c[`avatar${i}_room`]);
     return list.filter(Boolean);
   }
 
@@ -80,11 +79,27 @@ export class FensterHausTestCard extends HTMLElement {
     const names = [zone, ...String(c[`${zone}_area`] || "").split(",")]
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
-    return PERSONS.filter((i) => {
-      const st = this._state(c[`person${i}_entity`]);
+    return avatarIndices(c).filter((i) => {
+      // Mit Device-Tracker: nur, wenn die Person zu Hause ist
+      const tracker = c[`avatar${i}_entity`];
+      if (tracker && !this._isHome(tracker)) return false;
+      const st = this._state(c[`avatar${i}_room`]);
       return st && names.includes(String(st.state).trim().toLowerCase());
     });
   }
+
+  _isHome(id) {
+    const st = this._state(id);
+    return !!st && (st.state === "home" || st.state === "on");
+  }
+
+  /** Farbe einer Person (eigene oder Standard) */
+  _personColor(i) {
+    const c = this._config;
+    const id = c[`avatar${i}_entity`];
+    return c[`avatar${i}_color`] || avatarDefault(i, this._state(id), id || c[`avatar${i}_room`]).color;
+  }
+
 
   _room(z) {
     const c = this._config;
@@ -132,7 +147,7 @@ export class FensterHausTestCard extends HTMLElement {
     if (rowY != null) {
       const persons = this._personsIn(z);
       const presence = this._state(presenceId)?.state === "on";
-      const dots = persons.map((i) => rgb(c[`person${i}_color`] || PERSON_COLORS[i]));
+      const dots = persons.map((i) => rgb(this._personColor(i)));
       if (!dots.length && presence) dots.push(null); // neutraler Punkt
       const t = this._state(tempId);
       const tv = t && !UNAVAILABLE.includes(t.state) && !Number.isNaN(+t.state) ? +t.state : null;
@@ -170,9 +185,8 @@ export class FensterHausTestCard extends HTMLElement {
     if (c.show_avatars !== false) {
       avatars = avatarIndices(c)
         .filter((i) => {
-          const st = this._state(c[`avatar${i}_entity`]);
-          if (!st) return false; // Sensor fehlt -> nicht anzeigen
-          return st.state === "home" || st.state === "on";
+          // kein Device-Tracker, Sensor fehlt oder nicht zu Hause -> nicht anzeigen
+          return this._isHome(c[`avatar${i}_entity`]);
         })
         .map((i) => {
           const def = avatarDefault(i, this._state(c[`avatar${i}_entity`]), c[`avatar${i}_entity`]);
