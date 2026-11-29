@@ -32,14 +32,18 @@ auch lange eigene Namen passen).
 
 ![Ecke oben links](https://raw.githubusercontent.com/Arthur2560/ha-cards/main/docs/images/fenster-haus-test-card-corner.png)
 
-*Alle zu Hause · S unterwegs · ohne Text · Avatare ausgeschaltet*
+*Drei Personen zu Hause · sechs Personen (Umbruch in die nächste Zeile) · ohne Text · Avatare ausgeschaltet*
 
 - **Text oben links** frei wählbar (z. B. „Zu Hause“); leer = kein Text.
-- **Avatare** darunter (einschaltbar): drei Kreise mit Buchstabe – Standard **M** (blau), **S** (rosa),
-  **A** (grün); Buchstabe und Farbe änderbar.
-- Pro Avatar ein **Personen-Sensor** (`person.*`, `device_tracker.*` z. B. aus UniFi, oder ein
-  Binärsensor/Helfer). Der Avatar erscheint nur, wenn die Person **zu Hause** ist (`home` bzw. `on`).
-  Ohne Sensor – oder wenn der Sensor nicht existiert – wird er einfach nicht angezeigt.
+- **Avatare** darunter (einschaltbar) – **beliebig viele Personen** (bis 20). Im Editor gibt es immer
+  ein leeres Feld „Neue Person“: Device-Tracker auswählen, schon ist die Person angelegt und darunter
+  erscheint das nächste leere Feld.
+- Pro Person: **Device-Tracker** (`person.*`, `device_tracker.*` z. B. aus UniFi, Binärsensor oder Helfer),
+  **Kürzel** und **Hintergrundfarbe**. Standard für die ersten drei: **M** (blau), **S** (rosa), **A** (grün);
+  danach Anfangsbuchstabe des Namens und eine Farbe aus einer Palette.
+- Ein Avatar erscheint nur, wenn die Person **zu Hause** ist (`home` bzw. `on`). Ohne Sensor – oder wenn der
+  Sensor nicht existiert – wird er nicht angezeigt.
+- Passen die Avatare nicht mehr nebeneinander (ca. 4 pro Zeile), rutschen sie in die nächste Zeile.
 - Größe passt sich dem Maßstab der Hauszeichnung an; Tippen auf einen Avatar öffnet den Sensor.
 
 ## Personen in den Räumen
@@ -59,6 +63,9 @@ corner_text: Zu Hause
 avatar1_entity: person.m
 avatar2_entity: device_tracker.s_handy
 avatar3_entity: person.a
+avatar4_entity: person.oma
+avatar4_letter: O
+avatar4_color: [255, 152, 0]
 zones:
   oben_bad: [binary_sensor.fenster_bad_oben]
 person1_name: Arthur

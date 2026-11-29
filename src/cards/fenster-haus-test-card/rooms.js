@@ -44,13 +44,32 @@ export const BOXES = Object.fromEntries(
 
 export const PERSONS = [1, 2, 3];
 
-// Avatare oben links ("wer ist zu Hause")
-export const AVATARS = [1, 2, 3];
+// Avatare oben links ("wer ist zu Hause") – beliebig viele, bis MAX_AVATARS
+export const MAX_AVATARS = 20;
 export const AVATAR_DEFAULTS = {
   1: { letter: "M", color: [33, 150, 243] }, // blau
   2: { letter: "S", color: [236, 112, 153] }, // rosa
   3: { letter: "A", color: [76, 175, 80] }, // grün
 };
+// Farben für weitere Personen (reihum)
+const AVATAR_PALETTE = [
+  [255, 152, 0], [156, 39, 176], [0, 150, 136], [244, 67, 54], [63, 81, 181],
+  [121, 85, 72], [96, 125, 139], [205, 170, 0],
+];
+
+/** Standard-Kürzel und -Farbe für Avatar i (1–3 fest, danach aus dem Namen bzw. der Palette) */
+export function avatarDefault(i, stateObj, entityId) {
+  if (AVATAR_DEFAULTS[i]) return AVATAR_DEFAULTS[i];
+  const name = stateObj?.attributes?.friendly_name || (entityId || "").split(".")[1] || "?";
+  return { letter: name.trim().charAt(0).toUpperCase() || "?", color: AVATAR_PALETTE[(i - 4) % AVATAR_PALETTE.length] };
+}
+
+/** Nummern aller Avatare, für die ein Sensor eingetragen ist */
+export function avatarIndices(config) {
+  const out = [];
+  for (let i = 1; i <= MAX_AVATARS; i++) if (config[`avatar${i}_entity`]) out.push(i);
+  return out;
+}
 export const PERSON_COLORS = { 1: [66, 165, 245], 2: [102, 187, 106], 3: [171, 71, 188] };
 
 // Material-Design-Icons (mdi:lock / mdi:lock-open-variant), 24×24

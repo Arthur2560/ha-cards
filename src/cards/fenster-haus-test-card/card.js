@@ -1,5 +1,5 @@
 import { VIEWBOX, WALL, OUTLINES, OPEN } from "../fenster-haus-card/geometry.js";
-import { ZONES, BOXES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, AVATARS, AVATAR_DEFAULTS, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
+import { ZONES, BOXES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, avatarIndices, avatarDefault, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -61,7 +61,7 @@ export class FensterHausTestCard extends HTMLElement {
       list.push(...(c.zones?.[z] || []), c[`${z}_presence`], c[`${z}_temperature`], c[`${z}_lock`]);
     }
     for (const i of PERSONS) list.push(c[`person${i}_entity`]);
-    for (const i of AVATARS) list.push(c[`avatar${i}_entity`]);
+    for (const i of avatarIndices(c)) list.push(c[`avatar${i}_entity`]);
     return list.filter(Boolean);
   }
 
@@ -168,14 +168,16 @@ export class FensterHausTestCard extends HTMLElement {
     const text = String(c.corner_text ?? "").trim();
     let avatars = "";
     if (c.show_avatars !== false) {
-      avatars = AVATARS.filter((i) => {
-        const st = this._state(c[`avatar${i}_entity`]);
-        if (!st) return false; // kein Sensor oder Sensor fehlt -> nicht anzeigen
-        return st.state === "home" || st.state === "on";
-      })
+      avatars = avatarIndices(c)
+        .filter((i) => {
+          const st = this._state(c[`avatar${i}_entity`]);
+          if (!st) return false; // Sensor fehlt -> nicht anzeigen
+          return st.state === "home" || st.state === "on";
+        })
         .map((i) => {
-          const col = c[`avatar${i}_color`] || AVATAR_DEFAULTS[i].color;
-          const letter = String(c[`avatar${i}_letter`] ?? AVATAR_DEFAULTS[i].letter).trim().slice(0, 2);
+          const def = avatarDefault(i, this._state(c[`avatar${i}_entity`]), c[`avatar${i}_entity`]);
+          const col = c[`avatar${i}_color`] || def.color;
+          const letter = String(c[`avatar${i}_letter`] || def.letter).trim().slice(0, 2);
           return `<span class="avatar" data-entity="${esc(c[`avatar${i}_entity`])}" style="background:${rgb(col)}">${esc(letter)}</span>`;
         })
         .join("");
@@ -241,7 +243,8 @@ export class FensterHausTestCard extends HTMLElement {
           display:flex;flex-direction:column;gap:calc(var(--u, 4px) * 1.4);pointer-events:none}
         fenster-haus-test-card .corner-text{color:var(--primary-text-color);font-size:calc(var(--u, 4px) * 4.6);
           font-weight:500;line-height:1.1;white-space:nowrap}
-        fenster-haus-test-card .avatars{display:flex;gap:calc(var(--u, 4px) * 1.2)}
+        fenster-haus-test-card .avatars{display:flex;flex-wrap:wrap;gap:calc(var(--u, 4px) * 1.2);
+          max-width:calc(var(--u, 4px) * 31)}
         fenster-haus-test-card .avatar{pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;
           width:calc(var(--u, 4px) * 6.4);height:calc(var(--u, 4px) * 6.4);border-radius:50%;
           color:rgba(245,245,245,.88);font-size:calc(var(--u, 4px) * 3.6);font-weight:600;line-height:1}
