@@ -1,4 +1,4 @@
-# HA Cards
+# HA Cards (100% Claude Code generiert, 0% Menschliche Arbeit)
 
 ![HA Cards](https://raw.githubusercontent.com/Arthur2560/ha-cards/main/docs/images/banner.jpg)
 
