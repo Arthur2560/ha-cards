@@ -28,7 +28,21 @@ auch lange eigene Namen passen).
 **Schloss-Entität:** `lock.*` (locked = abgeschlossen), `binary_sensor.*` (an = offen) oder
 `input_boolean.*` (an = abgeschlossen) – so lässt sich das schon mit einem Helfer vorbereiten.
 
-## Personen
+## Oben links: Text und wer zu Hause ist
+
+![Ecke oben links](https://raw.githubusercontent.com/Arthur2560/ha-cards/main/docs/images/fenster-haus-test-card-corner.png)
+
+*Alle zu Hause · S unterwegs · ohne Text · Avatare ausgeschaltet*
+
+- **Text oben links** frei wählbar (z. B. „Zu Hause“); leer = kein Text.
+- **Avatare** darunter (einschaltbar): drei Kreise mit Buchstabe – Standard **M** (blau), **S** (rosa),
+  **A** (grün); Buchstabe und Farbe änderbar.
+- Pro Avatar ein **Personen-Sensor** (`person.*`, `device_tracker.*` z. B. aus UniFi, oder ein
+  Binärsensor/Helfer). Der Avatar erscheint nur, wenn die Person **zu Hause** ist (`home` bzw. `on`).
+  Ohne Sensor – oder wenn der Sensor nicht existiert – wird er einfach nicht angezeigt.
+- Größe passt sich dem Maßstab der Hauszeichnung an; Tippen auf einen Avatar öffnet den Sensor.
+
+## Personen in den Räumen
 
 Bis zu 3 Personen mit Name, Farbe und einer **Raum-Entität**, deren Zustand der aktuelle Raum ist
 (z. B. Bermuda, ESPresense oder ein `input_select`). Die Person wird in dem Raum angezeigt, dessen
@@ -41,6 +55,10 @@ als Raumname `Wohnzimmer, Wintergarten` → blauer Punkt im Erdgeschoss links.
 
 ```yaml
 type: custom:fenster-haus-test-card
+corner_text: Zu Hause
+avatar1_entity: person.m
+avatar2_entity: device_tracker.s_handy
+avatar3_entity: person.a
 zones:
   oben_bad: [binary_sensor.fenster_bad_oben]
 person1_name: Arthur

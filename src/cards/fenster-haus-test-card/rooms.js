@@ -43,6 +43,14 @@ export const BOXES = Object.fromEntries(
 );
 
 export const PERSONS = [1, 2, 3];
+
+// Avatare oben links ("wer ist zu Hause")
+export const AVATARS = [1, 2, 3];
+export const AVATAR_DEFAULTS = {
+  1: { letter: "M", color: [33, 150, 243] }, // blau
+  2: { letter: "S", color: [236, 112, 153] }, // rosa
+  3: { letter: "A", color: [76, 175, 80] }, // grün
+};
 export const PERSON_COLORS = { 1: [66, 165, 245], 2: [102, 187, 106], 3: [171, 71, 188] };
 
 // Material-Design-Icons (mdi:lock / mdi:lock-open-variant), 24×24
