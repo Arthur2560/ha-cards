@@ -1,5 +1,5 @@
 import { SchemaEditor } from "../../shared/schema-editor.js";
-import { FLOORS, LABELS, ZONES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, MAX_AVATARS, avatarDefault } from "./rooms.js";
+import { FLOORS, LABELS, ZONES, DEFAULT_TEXT, MAX_AVATARS, avatarDefault } from "./rooms.js";
 
 const roomSchema = (z) => ({
   type: "expandable",
@@ -17,7 +17,6 @@ const roomSchema = (z) => ({
         { name: `${z}_presence`, selector: { entity: { domain: ["binary_sensor", "input_boolean"] } } },
         { name: `${z}_temperature`, selector: { entity: { domain: "sensor", device_class: "temperature" } } },
         { name: `${z}_lock`, selector: { entity: { domain: ["lock", "binary_sensor", "input_boolean"] } } },
-        { name: `${z}_area`, selector: { text: {} } },
       ],
     },
   ],
@@ -48,23 +47,6 @@ export class FensterHausTestCardEditor extends SchemaEditor {
         // Personen-Felder werden in getSchema() dynamisch eingefügt
       ],
     },
-    {
-      type: "expandable",
-      name: "personen",
-      flatten: true,
-      title: "Personen (optional)",
-      icon: "mdi:account-group",
-      schema: PERSONS.map((i) => ({
-        type: "grid",
-        name: "",
-        flatten: true,
-        schema: [
-          { name: `person${i}_name`, selector: { text: {} } },
-          { name: `person${i}_entity`, selector: { entity: { domain: ["sensor", "device_tracker", "person", "input_select", "input_text"] } } },
-          { name: `person${i}_color`, selector: { color_rgb: {} } },
-        ],
-      })),
-    },
     ...FLOORS.map((f, i) => ({
       type: "expandable",
       name: `etage_${i}`,
@@ -77,13 +59,6 @@ export class FensterHausTestCardEditor extends SchemaEditor {
 
   static labels = {
     title: "Titel (optional)",
-    ...Object.fromEntries(
-      PERSONS.flatMap((i) => [
-        [`person${i}_name`, `Person ${i} – Name`],
-        [`person${i}_entity`, `Person ${i} – Raum-Entität`],
-        [`person${i}_color`, `Person ${i} – Farbe`],
-      ])
-    ),
     corner_text: "Text oben links",
     show_avatars: "Avatare anzeigen",
     ...Object.fromEntries(
@@ -93,7 +68,6 @@ export class FensterHausTestCardEditor extends SchemaEditor {
         [`${z}_presence`, "Präsenzsensor"],
         [`${z}_temperature`, "Temperatur"],
         [`${z}_lock`, "Schloss"],
-        [`${z}_area`, "Raumname für Personen"],
       ])
     ),
   };
@@ -101,17 +75,10 @@ export class FensterHausTestCardEditor extends SchemaEditor {
   static helpers = {
     corner_text: "z. B. „Zu Hause“ – leer = kein Text",
     ...Object.fromEntries(
-      PERSONS.map((i) => [
-        `person${i}_entity`,
-        "Entität, deren Zustand der aktuelle Raum ist (z. B. Bermuda/ESPresense) – wird mit „Raumname für Personen“ verglichen",
-      ])
-    ),
-    ...Object.fromEntries(
       Object.keys(ZONES).flatMap((z) => [
         [`${z}_text`, `Standard: ${DEFAULT_TEXT[z] || "(kein Text)"} – „-“ = kein Text`],
         [`${z}_presence`, "Punkt im Raum, wenn jemand da ist"],
         [`${z}_lock`, "Abgeschlossen: graues Schloss · offen: rotes, pulsierendes Schloss"],
-        [`${z}_area`, "Mehrere Namen mit Komma trennen, z. B. „Bad oben, Badezimmer“"],
       ])
     ),
   };
@@ -154,7 +121,6 @@ export class FensterHausTestCardEditor extends SchemaEditor {
       if (config.zones?.[z]?.length) data[`${z}_windows`] = config.zones[z];
       if (data[`${z}_text`] == null) data[`${z}_text`] = DEFAULT_TEXT[z];
     }
-    for (const i of PERSONS) if (!data[`person${i}_color`]) data[`person${i}_color`] = PERSON_COLORS[i];
     for (let i = 1; i <= MAX_AVATARS; i++) {
       const id = data[`avatar${i}_entity`];
       if (!id) continue;
@@ -180,8 +146,6 @@ export class FensterHausTestCardEditor extends SchemaEditor {
     }
     config.zones = zones;
     for (const z of Object.keys(ZONES)) if (config[`${z}_text`] === DEFAULT_TEXT[z]) delete config[`${z}_text`];
-    for (const i of PERSONS)
-      if (JSON.stringify(config[`person${i}_color`]) === JSON.stringify(PERSON_COLORS[i])) delete config[`person${i}_color`];
     for (let i = 1; i <= MAX_AVATARS; i++) {
       const id = config[`avatar${i}_entity`];
       const def = avatarDefault(i, this._hass?.states[id], id);

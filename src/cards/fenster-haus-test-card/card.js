@@ -1,5 +1,5 @@
 import { VIEWBOX, WALL, OUTLINES, OPEN } from "../fenster-haus-card/geometry.js";
-import { ZONES, BOXES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, avatarIndices, avatarDefault, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
+import { ZONES, BOXES, DEFAULT_TEXT, avatarIndices, avatarDefault, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -60,7 +60,6 @@ export class FensterHausTestCard extends HTMLElement {
     for (const z of Object.keys(ZONES)) {
       list.push(...(c.zones?.[z] || []), c[`${z}_presence`], c[`${z}_temperature`], c[`${z}_lock`]);
     }
-    for (const i of PERSONS) list.push(c[`person${i}_entity`]);
     for (const i of avatarIndices(c)) list.push(c[`avatar${i}_entity`]);
     return list.filter(Boolean);
   }
@@ -75,15 +74,9 @@ export class FensterHausTestCard extends HTMLElement {
   }
 
   /** Personen, deren Raum-Entität auf diesen Raum zeigt */
-  _personsIn(zone) {
-    const c = this._config;
-    const names = [zone, ...String(c[`${zone}_area`] || "").split(",")]
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean);
-    return PERSONS.filter((i) => {
-      const st = this._state(c[`person${i}_entity`]);
-      return st && names.includes(String(st.state).trim().toLowerCase());
-    });
+  _isHome(id) {
+    const st = this._state(id);
+    return !!st && (st.state === "home" || st.state === "on");
   }
 
   _room(z) {
@@ -94,7 +87,7 @@ export class FensterHausTestCard extends HTMLElement {
     const lockId = c[`${z}_lock`];
     const presenceId = c[`${z}_presence`];
     const tempId = c[`${z}_temperature`];
-    const extrasConfigured = !!(presenceId || tempId || c[`${z}_area`]);
+    const extrasConfigured = !!(presenceId || tempId);
     let out = "";
 
     // Schloss in der linken Raumhälfte
@@ -130,10 +123,9 @@ export class FensterHausTestCard extends HTMLElement {
 
     // Präsenz / Personen / Temperatur in einer Zeile darunter
     if (rowY != null) {
-      const persons = this._personsIn(z);
+      // Präsenz: nur ob jemand da ist, nicht wer
       const presence = this._state(presenceId)?.state === "on";
-      const dots = persons.map((i) => rgb(c[`person${i}_color`] || PERSON_COLORS[i]));
-      if (!dots.length && presence) dots.push(null); // neutraler Punkt
+      const dots = presence ? [null] : [];
       const t = this._state(tempId);
       const tv = t && !UNAVAILABLE.includes(t.state) && !Number.isNaN(+t.state) ? +t.state : null;
       const tempText =
@@ -170,9 +162,8 @@ export class FensterHausTestCard extends HTMLElement {
     if (c.show_avatars !== false) {
       avatars = avatarIndices(c)
         .filter((i) => {
-          const st = this._state(c[`avatar${i}_entity`]);
-          if (!st) return false; // Sensor fehlt -> nicht anzeigen
-          return st.state === "home" || st.state === "on";
+          // kein Device-Tracker, Sensor fehlt oder nicht zu Hause -> nicht anzeigen
+          return this._isHome(c[`avatar${i}_entity`]);
         })
         .map((i) => {
           const def = avatarDefault(i, this._state(c[`avatar${i}_entity`]), c[`avatar${i}_entity`]);
