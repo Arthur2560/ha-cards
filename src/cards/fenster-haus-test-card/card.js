@@ -60,7 +60,7 @@ export class FensterHausTestCard extends HTMLElement {
     for (const z of Object.keys(ZONES)) {
       list.push(...(c.zones?.[z] || []), c[`${z}_presence`], c[`${z}_temperature`], c[`${z}_lock`]);
     }
-    for (const i of avatarIndices(c)) list.push(c[`avatar${i}_entity`], c[`avatar${i}_room`]);
+    for (const i of avatarIndices(c)) list.push(c[`avatar${i}_entity`]);
     return list.filter(Boolean);
   }
 
@@ -74,32 +74,10 @@ export class FensterHausTestCard extends HTMLElement {
   }
 
   /** Personen, deren Raum-Entität auf diesen Raum zeigt */
-  _personsIn(zone) {
-    const c = this._config;
-    const names = [zone, ...String(c[`${zone}_area`] || "").split(",")]
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean);
-    return avatarIndices(c).filter((i) => {
-      // Mit Device-Tracker: nur, wenn die Person zu Hause ist
-      const tracker = c[`avatar${i}_entity`];
-      if (tracker && !this._isHome(tracker)) return false;
-      const st = this._state(c[`avatar${i}_room`]);
-      return st && names.includes(String(st.state).trim().toLowerCase());
-    });
-  }
-
   _isHome(id) {
     const st = this._state(id);
     return !!st && (st.state === "home" || st.state === "on");
   }
-
-  /** Farbe einer Person (eigene oder Standard) */
-  _personColor(i) {
-    const c = this._config;
-    const id = c[`avatar${i}_entity`];
-    return c[`avatar${i}_color`] || avatarDefault(i, this._state(id), id || c[`avatar${i}_room`]).color;
-  }
-
 
   _room(z) {
     const c = this._config;
@@ -109,7 +87,7 @@ export class FensterHausTestCard extends HTMLElement {
     const lockId = c[`${z}_lock`];
     const presenceId = c[`${z}_presence`];
     const tempId = c[`${z}_temperature`];
-    const extrasConfigured = !!(presenceId || tempId || c[`${z}_area`]);
+    const extrasConfigured = !!(presenceId || tempId);
     let out = "";
 
     // Schloss in der linken Raumhälfte
@@ -145,10 +123,9 @@ export class FensterHausTestCard extends HTMLElement {
 
     // Präsenz / Personen / Temperatur in einer Zeile darunter
     if (rowY != null) {
-      const persons = this._personsIn(z);
+      // Präsenz: nur ob jemand da ist, nicht wer
       const presence = this._state(presenceId)?.state === "on";
-      const dots = persons.map((i) => rgb(this._personColor(i)));
-      if (!dots.length && presence) dots.push(null); // neutraler Punkt
+      const dots = presence ? [null] : [];
       const t = this._state(tempId);
       const tv = t && !UNAVAILABLE.includes(t.state) && !Number.isNaN(+t.state) ? +t.state : null;
       const tempText =

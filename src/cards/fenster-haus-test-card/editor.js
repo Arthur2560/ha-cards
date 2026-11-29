@@ -17,7 +17,6 @@ const roomSchema = (z) => ({
         { name: `${z}_presence`, selector: { entity: { domain: ["binary_sensor", "input_boolean"] } } },
         { name: `${z}_temperature`, selector: { entity: { domain: "sensor", device_class: "temperature" } } },
         { name: `${z}_lock`, selector: { entity: { domain: ["lock", "binary_sensor", "input_boolean"] } } },
-        { name: `${z}_area`, selector: { text: {} } },
       ],
     },
   ],
@@ -33,7 +32,7 @@ export class FensterHausTestCardEditor extends SchemaEditor {
       type: "expandable",
       name: "zuhause",
       flatten: true,
-      title: "Personen & Anwesenheit",
+      title: "Oben links: Text & wer zu Hause ist",
       icon: "mdi:home-account",
       schema: [
         {
@@ -69,7 +68,6 @@ export class FensterHausTestCardEditor extends SchemaEditor {
         [`${z}_presence`, "Präsenzsensor"],
         [`${z}_temperature`, "Temperatur"],
         [`${z}_lock`, "Schloss"],
-        [`${z}_area`, "Raumname für Personen"],
       ])
     ),
   };
@@ -81,7 +79,6 @@ export class FensterHausTestCardEditor extends SchemaEditor {
         [`${z}_text`, `Standard: ${DEFAULT_TEXT[z] || "(kein Text)"} – „-“ = kein Text`],
         [`${z}_presence`, "Punkt im Raum, wenn jemand da ist"],
         [`${z}_lock`, "Abgeschlossen: graues Schloss · offen: rotes, pulsierendes Schloss"],
-        [`${z}_area`, "Wird mit dem Raum-Sensor der Personen verglichen; mehrere Namen mit Komma, z. B. „Bad oben, Badezimmer“"],
       ])
     ),
   };
@@ -89,7 +86,7 @@ export class FensterHausTestCardEditor extends SchemaEditor {
   /** Anzahl der Personen-Felder: alle belegten + ein leeres für eine neue Person */
   _avatarSlots(config) {
     let last = 0;
-    for (let i = 1; i <= MAX_AVATARS; i++) if (config[`avatar${i}_entity`] || config[`avatar${i}_room`]) last = i;
+    for (let i = 1; i <= MAX_AVATARS; i++) if (config[`avatar${i}_entity`]) last = i;
     return Math.min(MAX_AVATARS, last + 1);
   }
 
@@ -97,7 +94,7 @@ export class FensterHausTestCardEditor extends SchemaEditor {
     const schema = structuredCloneSafe(this.constructor.schema);
     const zuhause = schema.find((x) => x.name === "zuhause");
     for (let i = 1; i <= this._avatarSlots(config); i++) {
-      const isNew = !config[`avatar${i}_entity`] && !config[`avatar${i}_room`];
+      const isNew = !config[`avatar${i}_entity`];
       zuhause.schema.push({
         type: "grid",
         name: "",
@@ -110,13 +107,7 @@ export class FensterHausTestCardEditor extends SchemaEditor {
             selector: { entity: { domain: ["person", "device_tracker", "binary_sensor", "input_boolean"] } },
           },
           { name: `avatar${i}_letter`, label: "Kürzel", selector: { text: {} } },
-          { name: `avatar${i}_color`, label: "Farbe", selector: { color_rgb: {} } },
-          {
-            name: `avatar${i}_room`,
-            label: "Raum-Sensor (optional)",
-            helper: "Zustand = aktueller Raum (z. B. Bermuda/ESPresense) → Punkt in dieser Farbe im passenden Raum",
-            selector: { entity: { domain: ["sensor", "device_tracker", "input_select", "input_text"] } },
-          },
+          { name: `avatar${i}_color`, label: "Hintergrundfarbe", selector: { color_rgb: {} } },
         ],
       });
     }
@@ -132,7 +123,7 @@ export class FensterHausTestCardEditor extends SchemaEditor {
     }
     for (let i = 1; i <= MAX_AVATARS; i++) {
       const id = data[`avatar${i}_entity`];
-      if (!id && !data[`avatar${i}_room`]) continue;
+      if (!id) continue;
       const def = avatarDefault(i, this._hass?.states[id], id);
       if (data[`avatar${i}_letter`] == null) data[`avatar${i}_letter`] = def.letter;
       if (!data[`avatar${i}_color`]) data[`avatar${i}_color`] = def.color;

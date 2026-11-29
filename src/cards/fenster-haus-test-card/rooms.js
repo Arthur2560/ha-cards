@@ -42,8 +42,7 @@ export const BOXES = Object.fromEntries(
   })
 );
 
-// Personen (eine Liste für beides): Avatar oben links, wenn zu Hause,
-// und farbiger Punkt im Raum, wenn ein Raum-Sensor eingetragen ist. Bis MAX_AVATARS.
+// Personen: Avatar oben links, wenn die Person zu Hause ist (nicht, wo im Haus). Bis MAX_AVATARS.
 export const MAX_AVATARS = 20;
 export const AVATAR_DEFAULTS = {
   1: { letter: "M", color: [33, 150, 243] }, // blau
@@ -63,10 +62,10 @@ export function avatarDefault(i, stateObj, entityId) {
   return { letter: name.trim().charAt(0).toUpperCase() || "?", color: AVATAR_PALETTE[(i - 4) % AVATAR_PALETTE.length] };
 }
 
-/** Nummern aller Personen, für die ein Device-Tracker oder Raum-Sensor eingetragen ist */
+/** Nummern aller Personen, für die ein Device-Tracker eingetragen ist */
 export function avatarIndices(config) {
   const out = [];
-  for (let i = 1; i <= MAX_AVATARS; i++) if (config[`avatar${i}_entity`] || config[`avatar${i}_room`]) out.push(i);
+  for (let i = 1; i <= MAX_AVATARS; i++) if (config[`avatar${i}_entity`]) out.push(i);
   return out;
 }
 
