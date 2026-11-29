@@ -1,5 +1,5 @@
 import { VIEWBOX, WALL, OUTLINES, OPEN } from "../fenster-haus-card/geometry.js";
-import { ZONES, BOXES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
+import { ZONES, BOXES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, AVATARS, AVATAR_DEFAULTS, ICON_LOCK, ICON_LOCK_OPEN } from "./rooms.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -61,6 +61,7 @@ export class FensterHausTestCard extends HTMLElement {
       list.push(...(c.zones?.[z] || []), c[`${z}_presence`], c[`${z}_temperature`], c[`${z}_lock`]);
     }
     for (const i of PERSONS) list.push(c[`person${i}_entity`]);
+    for (const i of AVATARS) list.push(c[`avatar${i}_entity`]);
     return list.filter(Boolean);
   }
 
@@ -161,6 +162,52 @@ export class FensterHausTestCard extends HTMLElement {
     return out;
   }
 
+  /** Obere linke Kartenecke: freier Text und Avatare der Personen, die zu Hause sind. */
+  _corner() {
+    const c = this._config;
+    const text = String(c.corner_text ?? "").trim();
+    let avatars = "";
+    if (c.show_avatars !== false) {
+      avatars = AVATARS.filter((i) => {
+        const st = this._state(c[`avatar${i}_entity`]);
+        if (!st) return false; // kein Sensor oder Sensor fehlt -> nicht anzeigen
+        return st.state === "home" || st.state === "on";
+      })
+        .map((i) => {
+          const col = c[`avatar${i}_color`] || AVATAR_DEFAULTS[i].color;
+          const letter = String(c[`avatar${i}_letter`] ?? AVATAR_DEFAULTS[i].letter).trim().slice(0, 2);
+          return `<span class="avatar" data-entity="${esc(c[`avatar${i}_entity`])}" style="background:${rgb(col)}">${esc(letter)}</span>`;
+        })
+        .join("");
+    }
+    if (!text && !avatars) return "";
+    return `<div class="corner">${text ? `<div class="corner-text">${esc(text)}</div>` : ""}${
+      avatars ? `<div class="avatars">${avatars}</div>` : ""
+    }</div>`;
+  }
+
+  /** Maßstab der Hauszeichnung (px pro SVG-Einheit) für die Ecke oben links */
+  _scale() {
+    const svg = this.querySelector("svg");
+    if (!svg) return;
+    const [, , vw, vh] = VIEWBOX.split(" ").map(Number);
+    const w = svg.clientWidth - 16;
+    const h = svg.clientHeight - 16;
+    if (w > 0 && h > 0) this.style.setProperty("--u", `${Math.min(w / vw, h / vh).toFixed(3)}px`);
+  }
+
+  connectedCallback() {
+    if (window.ResizeObserver && !this._ro) {
+      this._ro = new ResizeObserver(() => this._scale());
+      this._ro.observe(this);
+    }
+  }
+
+  disconnectedCallback() {
+    this._ro?.disconnect();
+    this._ro = null;
+  }
+
   _render() {
     if (!this._config) return;
     const c = this._config;
@@ -170,6 +217,7 @@ export class FensterHausTestCard extends HTMLElement {
       .map(([k, p]) => `<path class="z ${open.includes(k) ? "open" : ""}" data-z="${k}" d="${p}"/>`)
       .join("");
     const rooms = this._hass ? Object.keys(ZONES).map((z) => this._room(z)).join("") : "";
+    const corner = this._hass ? this._corner() : "";
 
     this.innerHTML = `<ha-card${c.title ? ` header="${esc(c.title)}"` : ""}>
       <style>
@@ -188,6 +236,15 @@ export class FensterHausTestCard extends HTMLElement {
           font-family:var(--ha-font-family-body, Roboto, "Helvetica Neue", Arial, sans-serif)}
         fenster-haus-test-card .dot{pointer-events:none;stroke:var(--card-background-color, #fff);stroke-width:.3}
         fenster-haus-test-card .dot.neutral{fill:var(--primary-text-color);opacity:.85}
+        fenster-haus-test-card ha-card{position:relative}
+        fenster-haus-test-card .corner{position:absolute;top:calc(var(--u, 4px) * 2.5);left:calc(var(--u, 4px) * 2.5);
+          display:flex;flex-direction:column;gap:calc(var(--u, 4px) * 1.4);pointer-events:none}
+        fenster-haus-test-card .corner-text{color:var(--primary-text-color);font-size:calc(var(--u, 4px) * 4.6);
+          font-weight:500;line-height:1.1;white-space:nowrap}
+        fenster-haus-test-card .avatars{display:flex;gap:calc(var(--u, 4px) * 1.2)}
+        fenster-haus-test-card .avatar{pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;
+          width:calc(var(--u, 4px) * 6.4);height:calc(var(--u, 4px) * 6.4);border-radius:50%;
+          color:rgba(245,245,245,.88);font-size:calc(var(--u, 4px) * 3.6);font-weight:600;line-height:1}
         fenster-haus-test-card .lock{cursor:pointer}
         fenster-haus-test-card .lock .hit{fill:transparent}
         fenster-haus-test-card .lock.locked path{fill:var(--secondary-text-color)}
@@ -203,6 +260,7 @@ export class FensterHausTestCard extends HTMLElement {
         ${zones}
         ${rooms}
       </svg>
+      ${corner}
       ${configured ? "" : `<div class="hint">Bitte im visuellen Editor den Räumen Fensterkontakte zuordnen.</div>`}
     </ha-card>`;
 
@@ -217,6 +275,7 @@ export class FensterHausTestCard extends HTMLElement {
     );
     this.querySelectorAll("[data-entity]").forEach((el) => el.addEventListener("click", () => moreInfo(el.dataset.entity)));
     this._fitLabels();
+    this._scale();
   }
 
   /** Raumnamen verkleinern, wenn sie breiter als der freie Platz im Raum sind. */

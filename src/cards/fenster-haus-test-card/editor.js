@@ -1,5 +1,5 @@
 import { SchemaEditor } from "../../shared/schema-editor.js";
-import { FLOORS, LABELS, ZONES, DEFAULT_TEXT, PERSONS, PERSON_COLORS } from "./rooms.js";
+import { FLOORS, LABELS, ZONES, DEFAULT_TEXT, PERSONS, PERSON_COLORS, AVATARS, AVATAR_DEFAULTS } from "./rooms.js";
 
 const roomSchema = (z) => ({
   type: "expandable",
@@ -26,6 +26,34 @@ const roomSchema = (z) => ({
 export class FensterHausTestCardEditor extends SchemaEditor {
   static schema = [
     { name: "title", selector: { text: {} } },
+    {
+      type: "expandable",
+      name: "zuhause",
+      flatten: true,
+      title: "Oben links: Text & wer zu Hause ist",
+      icon: "mdi:home-account",
+      schema: [
+        {
+          type: "grid",
+          name: "",
+          flatten: true,
+          schema: [
+            { name: "corner_text", selector: { text: {} } },
+            { name: "show_avatars", selector: { boolean: {} } },
+          ],
+        },
+        ...AVATARS.map((i) => ({
+          type: "grid",
+          name: "",
+          flatten: true,
+          schema: [
+            { name: `avatar${i}_entity`, selector: { entity: { domain: ["person", "device_tracker", "binary_sensor", "input_boolean"] } } },
+            { name: `avatar${i}_letter`, selector: { text: {} } },
+            { name: `avatar${i}_color`, selector: { color_rgb: {} } },
+          ],
+        })),
+      ],
+    },
     {
       type: "expandable",
       name: "personen",
@@ -62,6 +90,15 @@ export class FensterHausTestCardEditor extends SchemaEditor {
         [`person${i}_color`, `Person ${i} – Farbe`],
       ])
     ),
+    corner_text: "Text oben links",
+    show_avatars: "Avatare anzeigen",
+    ...Object.fromEntries(
+      AVATARS.flatMap((i) => [
+        [`avatar${i}_entity`, `Avatar ${i} – Personen-Sensor`],
+        [`avatar${i}_letter`, `Avatar ${i} – Buchstabe`],
+        [`avatar${i}_color`, `Avatar ${i} – Farbe`],
+      ])
+    ),
     ...Object.fromEntries(
       Object.keys(ZONES).flatMap((z) => [
         [`${z}_text`, "Beschriftung im Raum"],
@@ -75,6 +112,8 @@ export class FensterHausTestCardEditor extends SchemaEditor {
   };
 
   static helpers = {
+    corner_text: "z. B. „Zu Hause“ – leer = kein Text",
+    avatar1_entity: "Person, Device-Tracker (z. B. UniFi) oder Binärsensor – Avatar erscheint nur, wenn zu Hause; ohne Sensor wird er nicht angezeigt",
     ...Object.fromEntries(
       PERSONS.map((i) => [
         `person${i}_entity`,
@@ -99,6 +138,11 @@ export class FensterHausTestCardEditor extends SchemaEditor {
       if (data[`${z}_text`] == null) data[`${z}_text`] = DEFAULT_TEXT[z];
     }
     for (const i of PERSONS) if (!data[`person${i}_color`]) data[`person${i}_color`] = PERSON_COLORS[i];
+    for (const i of AVATARS) {
+      if (data[`avatar${i}_letter`] == null) data[`avatar${i}_letter`] = AVATAR_DEFAULTS[i].letter;
+      if (!data[`avatar${i}_color`]) data[`avatar${i}_color`] = AVATAR_DEFAULTS[i].color;
+    }
+    if (data.show_avatars == null) data.show_avatars = true;
     return data;
   }
 
@@ -118,6 +162,12 @@ export class FensterHausTestCardEditor extends SchemaEditor {
     for (const z of Object.keys(ZONES)) if (config[`${z}_text`] === DEFAULT_TEXT[z]) delete config[`${z}_text`];
     for (const i of PERSONS)
       if (JSON.stringify(config[`person${i}_color`]) === JSON.stringify(PERSON_COLORS[i])) delete config[`person${i}_color`];
+    for (const i of AVATARS) {
+      if (config[`avatar${i}_letter`] === AVATAR_DEFAULTS[i].letter) delete config[`avatar${i}_letter`];
+      if (JSON.stringify(config[`avatar${i}_color`]) === JSON.stringify(AVATAR_DEFAULTS[i].color)) delete config[`avatar${i}_color`];
+    }
+    if (config.show_avatars === true) delete config.show_avatars;
+    if (data.show_avatars === false) config.show_avatars = false;
     return config;
   }
 }
