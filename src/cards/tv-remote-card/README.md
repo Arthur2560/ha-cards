@@ -1,0 +1,48 @@
+# TV-Fernbedienung
+
+![TV-Fernbedienung](https://raw.githubusercontent.com/Arthur2560/ha-cards/main/docs/images/tv-remote-card.png)
+
+Grafische Fernbedienung für den ESPHome-**IR Blaster** (`ir-blaster`): Power, Ein/Aus, Quelle,
+Ziffern 0–9, Steuerkreuz mit OK, Zurück, Home, Exit, Menü sowie Wippen für Lautstärke und Programm.
+Jede Taste löst `button.press` auf der passenden Button-Entität aus (mit kurzer visueller Rückmeldung).
+
+**Ausnahme von der Editor-Regel:** Die Tasten-Entitäten sind auf ausdrücklichen Wunsch **fest hinterlegt**
+(Namen aus der ESPHome-Konfiguration) und werden nicht im visuellen Editor ausgewählt.
+
+## Wie die Entitäten gefunden werden
+
+Jede Taste wird über ihren Anzeigenamen gesucht – „IR Blaster Power“, „IR Blaster Programm+“ usw.
+(Gerätename im Editor änderbar). Nur wenn kein passender Name gefunden wird, wird die übliche ID
+verwendet, z. B. `button.ir_blaster_power`. So funktionieren auch Tasten mit Sonderzeichen, deren ID
+nicht eindeutig ist: „Programm+“ und „Programm-“ ergeben beide `…_programm` (eine davon `_2`),
+„Zurück“ wird `…_zuruck`, „Menü“ `…_menu`.
+
+Tasten ohne gefundene oder verfügbare Entität werden ausgegraut.
+
+| Taste | ESPHome-Name | Taste | ESPHome-Name |
+|-------|--------------|-------|--------------|
+| ⏻ (rot) | Power | ▲ ▼ ◀ ▶ | Hoch, Runter, Links, Rechts |
+| Ein / Aus | Ein, Aus | OK | OK |
+| Quelle | Quelle | ↩ / ⌂ | Zurück, Home |
+| 0–9 | 0 … 9 | ⇥ / ☰ | Exit, Menü |
+| VOL + / − | Lauter, Leiser | CH ▲ / ▼ | Programm+, Programm- |
+
+## Visueller Editor
+
+| Feld | Schlüssel | Standard |
+|------|-----------|----------|
+| Titel (optional) | `title` | – |
+| Gerätename in Home Assistant | `device_name` | IR Blaster |
+
+Optional (nur YAML) lassen sich einzelne Tasten fest zuordnen, falls eine Entität anders heißt:
+
+```yaml
+type: custom:tv-remote-card
+entities:
+  prog_up: button.ir_blaster_programm
+  prog_down: button.ir_blaster_programm_2
+```
+
+Schlüssel: `power, ein, aus, quelle, n0 … n9, hoch, runter, links, rechts, ok, zurueck, home, exit, menu, lauter, leiser, prog_up, prog_down`.
+
+Größe: Standard 6 × 10 im Sections-Dashboard; skaliert mit Breite und Höhe der Kachel.
