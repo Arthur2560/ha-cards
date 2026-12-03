@@ -62,7 +62,8 @@ export class TvRemoteCard extends HTMLElement {
 
   _entity(key) {
     const c = this._config;
-    return resolveEntity(this._hass, c.device_name || DEFAULTS.device_name, BUTTONS[key].name, c.entities?.[key]);
+    const b = BUTTONS[key];
+    return resolveEntity(this._hass, c.device_name || DEFAULTS.device_name, b.name, c.entities?.[key], b.entity);
   }
 
   _ids() {
@@ -95,7 +96,6 @@ export class TvRemoteCard extends HTMLElement {
           ${c.title ? `<div class="title">${esc(c.title)}</div>` : ""}
           <div class="top">
             ${this._btn("power", "round power")}
-            <div class="pair">${this._btn("ein", "pill")}${this._btn("aus", "pill")}</div>
             ${this._btn("quelle", "round")}
           </div>
 
@@ -138,7 +138,8 @@ export class TvRemoteCard extends HTMLElement {
     el.classList.remove("flash");
     void el.offsetWidth; // Animation neu starten
     el.classList.add("flash");
-    this._hass.callService("button", "press", { entity_id: id }).catch((e) => {
+    const [domain, service] = BUTTONS[el.dataset.key].service || ["button", "press"];
+    this._hass.callService(domain, service, { entity_id: id }).catch((e) => {
       console.error("[ha-cards] Taste konnte nicht gesendet werden", id, e);
       el.classList.add("error");
       setTimeout(() => el.classList.remove("error"), 1200);
@@ -186,10 +187,7 @@ export class TvRemoteCard extends HTMLElement {
       .round { width: calc(var(--s,1)*52px); height: calc(var(--s,1)*52px); border-radius:50%; }
       .power { background:#e53935; color:#fff; }
       .power ha-icon { --mdc-icon-size: calc(var(--s,1)*28px); }
-      .pair { display:flex; gap: calc(var(--s,1)*6px); }
-      .pill { height: calc(var(--s,1)*36px); padding: 0 calc(var(--s,1)*14px); border-radius: calc(var(--s,1)*18px);
-              font-size: calc(var(--s,1)*14px); font-weight:500; }
-
+      
       /* Ziffern */
       .numbers { display:grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--s,1)*10px) calc(var(--s,1)*18px); }
       .num { height: calc(var(--s,1)*44px); border-radius: calc(var(--s,1)*22px); font-size: calc(var(--s,1)*20px); font-weight:500; }
