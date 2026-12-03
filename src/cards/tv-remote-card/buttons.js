@@ -8,9 +8,8 @@ export const DEFAULTS = {
 };
 
 export const BUTTONS = {
-  ein: { name: "Ein" },
-  aus: { name: "Aus" },
-  power: { name: "Power", icon: "mdi:power" },
+  // Roter Button: schaltet den Fernseher-Schalter um (kein IR-Befehl)
+  power: { name: "Fernseher ein/aus", icon: "mdi:power", entity: "switch.wohnzimmer_ir_blaster_fernseher", service: ["switch", "toggle"] },
   ok: { name: "OK", label: "OK" },
   lauter: { name: "Lauter", icon: "mdi:plus" },
   leiser: { name: "Leiser", icon: "mdi:minus" },
@@ -24,7 +23,9 @@ export const BUTTONS = {
   exit: { name: "Exit", icon: "mdi:exit-to-app" },
   home: { name: "Home", icon: "mdi:home" },
   menu: { name: "Menü", icon: "mdi:menu" },
-  quelle: { name: "Quelle", icon: "mdi:video-input-hdmi" },
+  stumm: { name: "Stumm", icon: "mdi:volume-off" },
+  info: { name: "Info", icon: "mdi:information-variant" },
+  netflix: { name: "Netflix", label: "NETFLIX" },
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`n${n}`, { name: String(n), label: String(n) }])),
 };
 
@@ -39,8 +40,9 @@ export function slugify(s) {
 }
 
 /** Entität zu einer Taste finden */
-export function resolveEntity(hass, deviceName, buttonName, override) {
+export function resolveEntity(hass, deviceName, buttonName, override, fixed) {
   if (override) return override;
+  if (fixed) return fixed;
   const wanted = `${deviceName} ${buttonName}`.trim().toLowerCase();
   for (const [id, st] of Object.entries(hass?.states || {})) {
     if (id.startsWith("button.") && String(st.attributes?.friendly_name || "").trim().toLowerCase() === wanted) return id;

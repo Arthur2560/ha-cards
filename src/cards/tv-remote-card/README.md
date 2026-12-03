@@ -2,9 +2,10 @@
 
 ![TV-Fernbedienung](https://raw.githubusercontent.com/Arthur2560/ha-cards/main/docs/images/tv-remote-card.png)
 
-Grafische Fernbedienung für den ESPHome-**IR Blaster** (`ir-blaster`): Power, Ein/Aus, Quelle,
-Ziffern 0–9, Steuerkreuz mit OK, Zurück, Home, Exit, Menü sowie Wippen für Lautstärke und Programm.
+Grafische Fernbedienung für den ESPHome-**IR Blaster** (`ir-blaster`): Power, Netflix, Stumm,
+Ziffern 0–9, Steuerkreuz mit OK, Zurück, Home, Exit, Menü sowie Wippen für Lautstärke und Programm mit Info dazwischen.
 Jede Taste löst `button.press` auf der passenden Button-Entität aus (mit kurzer visueller Rückmeldung).
+Ausnahme: Der **rote Power-Button** schaltet `switch.wohnzimmer_ir_blaster_fernseher` um (`switch.toggle`).
 
 **Ausnahme von der Editor-Regel:** Die Tasten-Entitäten sind auf ausdrücklichen Wunsch **fest hinterlegt**
 (Namen aus der ESPHome-Konfiguration) und werden nicht im visuellen Editor ausgewählt.
@@ -21,9 +22,10 @@ Tasten ohne gefundene oder verfügbare Entität werden ausgegraut.
 
 | Taste | ESPHome-Name | Taste | ESPHome-Name |
 |-------|--------------|-------|--------------|
-| ⏻ (rot) | Power | ▲ ▼ ◀ ▶ | Hoch, Runter, Links, Rechts |
-| Ein / Aus | Ein, Aus | OK | OK |
-| Quelle | Quelle | ↩ / ⌂ | Zurück, Home |
+| ⏻ (rot) | `switch.wohnzimmer_ir_blaster_fernseher` (umschalten) | ▲ ▼ ◀ ▶ | Hoch, Runter, Links, Rechts |
+| NETFLIX | Netflix | OK | OK |
+| 🔇 (oben rechts) | Stumm | ↩ / ⌂ | Zurück, Home |
+| i (zwischen den Wippen) | Info | | |
 | 0–9 | 0 … 9 | ⇥ / ☰ | Exit, Menü |
 | VOL + / − | Lauter, Leiser | CH ▲ / ▼ | Programm+, Programm- |
 
@@ -43,7 +45,7 @@ entities:
   prog_down: button.ir_blaster_programm_2
 ```
 
-Schlüssel: `power, ein, aus, quelle, n0 … n9, hoch, runter, links, rechts, ok, zurueck, home, exit, menu, lauter, leiser, prog_up, prog_down`.
+Schlüssel: `power, netflix, stumm, info, n0 … n9, hoch, runter, links, rechts, ok, zurueck, home, exit, menu, lauter, leiser, prog_up, prog_down`.
 
 Größe: Standard 6 × 10 im Sections-Dashboard, **5 bis 12 Zeilen hoch** und 3 bis 12 Spalten breit. Die
 Tasten skalieren mit der Kachel; bei hohen Kacheln wird der zusätzliche Platz gleichmäßig zwischen den

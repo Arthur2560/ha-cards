@@ -62,7 +62,8 @@ export class TvRemoteCard extends HTMLElement {
 
   _entity(key) {
     const c = this._config;
-    return resolveEntity(this._hass, c.device_name || DEFAULTS.device_name, BUTTONS[key].name, c.entities?.[key]);
+    const b = BUTTONS[key];
+    return resolveEntity(this._hass, c.device_name || DEFAULTS.device_name, b.name, c.entities?.[key], b.entity);
   }
 
   _ids() {
@@ -95,8 +96,8 @@ export class TvRemoteCard extends HTMLElement {
           ${c.title ? `<div class="title">${esc(c.title)}</div>` : ""}
           <div class="top">
             ${this._btn("power", "round power")}
-            <div class="pair">${this._btn("ein", "pill")}${this._btn("aus", "pill")}</div>
-            ${this._btn("quelle", "round")}
+            ${this._btn("netflix", "netflix")}
+            ${this._btn("stumm", "round")}
           </div>
 
           <div class="numbers">
@@ -122,6 +123,7 @@ export class TvRemoteCard extends HTMLElement {
 
           <div class="rockers">
             <div class="rocker">${this._btn("lauter", "rk")}<span class="rk-label">VOL</span>${this._btn("leiser", "rk")}</div>
+            ${this._btn("info", "small info")}
             <div class="rocker">${this._btn("prog_up", "rk")}<span class="rk-label">CH</span>${this._btn("prog_down", "rk")}</div>
           </div>
         </div>
@@ -138,7 +140,8 @@ export class TvRemoteCard extends HTMLElement {
     el.classList.remove("flash");
     void el.offsetWidth; // Animation neu starten
     el.classList.add("flash");
-    this._hass.callService("button", "press", { entity_id: id }).catch((e) => {
+    const [domain, service] = BUTTONS[el.dataset.key].service || ["button", "press"];
+    this._hass.callService(domain, service, { entity_id: id }).catch((e) => {
       console.error("[ha-cards] Taste konnte nicht gesendet werden", id, e);
       el.classList.add("error");
       setTimeout(() => el.classList.remove("error"), 1200);
@@ -186,10 +189,7 @@ export class TvRemoteCard extends HTMLElement {
       .round { width: calc(var(--s,1)*52px); height: calc(var(--s,1)*52px); border-radius:50%; }
       .power { background:#e53935; color:#fff; }
       .power ha-icon { --mdc-icon-size: calc(var(--s,1)*28px); }
-      .pair { display:flex; gap: calc(var(--s,1)*6px); }
-      .pill { height: calc(var(--s,1)*36px); padding: 0 calc(var(--s,1)*14px); border-radius: calc(var(--s,1)*18px);
-              font-size: calc(var(--s,1)*14px); font-weight:500; }
-
+      
       /* Ziffern */
       .numbers { display:grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--s,1)*10px) calc(var(--s,1)*18px); }
       .num { height: calc(var(--s,1)*44px); border-radius: calc(var(--s,1)*22px); font-size: calc(var(--s,1)*20px); font-weight:500; }
@@ -219,7 +219,11 @@ export class TvRemoteCard extends HTMLElement {
             font-size: calc(var(--s,1)*17px); font-weight:600; }
 
       /* Lautstärke / Programm */
-      .rockers { display:flex; justify-content:space-around; }
+      .rockers { display:flex; justify-content:space-around; align-items:center; }
+      .netflix { height: calc(var(--s,1)*36px); padding: 0 calc(var(--s,1)*16px); border-radius: calc(var(--s,1)*18px);
+                 background:#141414; color:#e50914; font-size: calc(var(--s,1)*15px); font-weight:800;
+                 letter-spacing:.06em; font-family: "Helvetica Neue", Arial, sans-serif; }
+      .info ha-icon { --mdc-icon-size: calc(var(--s,1)*24px); }
       .rocker { display:flex; flex-direction:column; align-items:center; width: calc(var(--s,1)*56px);
                 border-radius: calc(var(--s,1)*28px); background: var(--secondary-background-color, rgba(127,127,127,.15)); }
       .rk { width:100%; height: calc(var(--s,1)*48px); border-radius: calc(var(--s,1)*28px); background:transparent; }
