@@ -45,4 +45,6 @@ entities:
 
 Schlüssel: `power, ein, aus, quelle, n0 … n9, hoch, runter, links, rechts, ok, zurueck, home, exit, menu, lauter, leiser, prog_up, prog_down`.
 
-Größe: Standard 6 × 10 im Sections-Dashboard; skaliert mit Breite und Höhe der Kachel.
+Größe: Standard 6 × 10 im Sections-Dashboard, **5 bis 12 Zeilen hoch** und 3 bis 12 Spalten breit. Die
+Tasten skalieren mit der Kachel; bei hohen Kacheln wird der zusätzliche Platz gleichmäßig zwischen den
+Tastengruppen verteilt, mit Innenabstand zum Rand.
