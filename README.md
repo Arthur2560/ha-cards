@@ -31,6 +31,7 @@ HACS legt die Dashboard-Ressource `/hacsfiles/ha-cards/ha-cards.js` automatisch 
 | [Kaffee-Timer](src/cards/coffee-timer-card) | `custom:coffee-timer-card` | Großer Countdown bis zum nächsten Kaffee mit Fortschrittsring (Timer-Helfer). |
 | [Verkehrslage](src/cards/traffic-card) | `custom:traffic-card` | Verkehrslage ab Tempelhof (A100/B96) – Streckenband, Liste oder Tacho. |
 | [Digitaluhr](src/cards/free-clock-card) | `custom:free-clock-card` | Frei konfigurierbare Uhr – Position, Größe, Schrift, Farbe, 12/24 h, jede Kachelgröße ab 1 × 1. |
+| [TV-Fernbedienung](src/cards/tv-remote-card) | `custom:tv-remote-card` | Grafische Fernbedienung für den ESPHome-IR-Blaster (feste Tasten-Entitäten). |
 
 ## Entwicklung
 
