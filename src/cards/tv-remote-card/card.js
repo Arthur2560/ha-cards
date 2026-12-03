@@ -3,7 +3,7 @@ import { DEFAULTS, BUTTONS, resolveEntity } from "./buttons.js";
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const BASE_W = 300; // Breite bei Maßstab 1
-const BASE_H = 600; // benötigte Höhe bei Maßstab 1
+const BASE_H = 640; // benötigte Höhe bei Maßstab 1 (inkl. Rand)
 
 export class TvRemoteCard extends HTMLElement {
   static getStubConfig() {
@@ -57,7 +57,7 @@ export class TvRemoteCard extends HTMLElement {
   }
 
   getGridOptions() {
-    return { columns: 6, rows: 10, min_columns: 3, min_rows: 5 };
+    return { columns: 6, rows: 10, min_columns: 3, max_columns: 12, min_rows: 5, max_rows: 12 };
   }
 
   _entity(key) {
@@ -162,8 +162,11 @@ export class TvRemoteCard extends HTMLElement {
       :host { display:block; }
       :host([grid]) { height:100%; }
       ha-card { height:100%; box-sizing:border-box; overflow:hidden; display:flex; justify-content:center; align-items:center; }
-      .remote { width: calc(var(--s,1) * ${BASE_W}px); box-sizing:border-box; padding: calc(var(--s,1)*16px);
+      .remote { width: calc(var(--s,1) * ${BASE_W}px); box-sizing:border-box;
+                padding: calc(var(--s,1)*22px) calc(var(--s,1)*18px);
                 display:flex; flex-direction:column; gap: calc(var(--s,1)*18px); }
+      /* Im Raster: volle Kachelhöhe nutzen, übrigen Platz gleichmäßig zwischen den Tastengruppen verteilen */
+      :host([grid]) .remote { height:100%; justify-content:space-evenly; }
       .title { text-align:center; font-size: calc(var(--s,1)*16px); font-weight:500; color: var(--primary-text-color); }
 
       .key { -webkit-appearance:none; appearance:none; border:none; margin:0; padding:0; cursor:pointer;
