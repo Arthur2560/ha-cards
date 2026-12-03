@@ -23,7 +23,9 @@ export const BUTTONS = {
   exit: { name: "Exit", icon: "mdi:exit-to-app" },
   home: { name: "Home", icon: "mdi:home" },
   menu: { name: "Menü", icon: "mdi:menu" },
-  quelle: { name: "Quelle", icon: "mdi:video-input-hdmi" },
+  stumm: { name: "Stumm", icon: "mdi:volume-off" },
+  info: { name: "Info", icon: "mdi:information-variant" },
+  netflix: { name: "Netflix", label: "NETFLIX" },
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`n${n}`, { name: String(n), label: String(n) }])),
 };
 

@@ -96,7 +96,8 @@ export class TvRemoteCard extends HTMLElement {
           ${c.title ? `<div class="title">${esc(c.title)}</div>` : ""}
           <div class="top">
             ${this._btn("power", "round power")}
-            ${this._btn("quelle", "round")}
+            ${this._btn("netflix", "netflix")}
+            ${this._btn("stumm", "round")}
           </div>
 
           <div class="numbers">
@@ -122,6 +123,7 @@ export class TvRemoteCard extends HTMLElement {
 
           <div class="rockers">
             <div class="rocker">${this._btn("lauter", "rk")}<span class="rk-label">VOL</span>${this._btn("leiser", "rk")}</div>
+            ${this._btn("info", "small info")}
             <div class="rocker">${this._btn("prog_up", "rk")}<span class="rk-label">CH</span>${this._btn("prog_down", "rk")}</div>
           </div>
         </div>
@@ -217,7 +219,11 @@ export class TvRemoteCard extends HTMLElement {
             font-size: calc(var(--s,1)*17px); font-weight:600; }
 
       /* Lautstärke / Programm */
-      .rockers { display:flex; justify-content:space-around; }
+      .rockers { display:flex; justify-content:space-around; align-items:center; }
+      .netflix { height: calc(var(--s,1)*36px); padding: 0 calc(var(--s,1)*16px); border-radius: calc(var(--s,1)*18px);
+                 background:#141414; color:#e50914; font-size: calc(var(--s,1)*15px); font-weight:800;
+                 letter-spacing:.06em; font-family: "Helvetica Neue", Arial, sans-serif; }
+      .info ha-icon { --mdc-icon-size: calc(var(--s,1)*24px); }
       .rocker { display:flex; flex-direction:column; align-items:center; width: calc(var(--s,1)*56px);
                 border-radius: calc(var(--s,1)*28px); background: var(--secondary-background-color, rgba(127,127,127,.15)); }
       .rk { width:100%; height: calc(var(--s,1)*48px); border-radius: calc(var(--s,1)*28px); background:transparent; }
